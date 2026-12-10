@@ -38,10 +38,10 @@ window.NW = {
   text: {
     en: {
       navStudio: "Studio", navGames: "Games", navTeam: "Team", navCommunity: "Community", discord: "Join Discord",
-      heroKicker: "Independent studio.", heroBy: "by NebulaWorks", heroPrev: "Previous", heroNext: "Next", dcMembers: "members",
+      heroKicker: "Independent studio.", heroBy: "by NebulaWorks", dcMembers: "members",
       heroTitle: "Big games.<br>New challenges.<br><em>Shared fun.</em>",
       heroSub: "We make games that bring people together. New ideas, different worlds and a community at the center of it all.",
-      heroCta: "Explore our games", heroTeam: "Meet NebulaWorks",
+      heroCta: "Explore our games", heroTeam: 'Meet Nebula<span class="brand-name">Works</span>',
       statusDev: "In development", statusLive: "Playing now",
       studioTitle: "A big idea was just the beginning.",
       studioP1: "Founded in 2026 by <b>osixdev</b>, NebulaWorks was born from the idea of succeeding on Roblox and building a great community.",
@@ -58,10 +58,10 @@ window.NW = {
     },
     pt: {
       navStudio: "Estúdio", navGames: "Jogos", navTeam: "Equipe", navCommunity: "Comunidade", discord: "Entrar no Discord",
-      heroKicker: "Estúdio independente.", heroBy: "por NebulaWorks", heroPrev: "Anterior", heroNext: "Próximo", dcMembers: "membros",
+      heroKicker: "Estúdio independente.", heroBy: "por NebulaWorks", dcMembers: "membros",
       heroTitle: "Grandes jogos.<br>Novos desafios.<br><em>Diversão compartilhada.</em>",
       heroSub: "Desenvolvemos jogos que aproximam as pessoas. Novas ideias, mundos diferentes e uma comunidade no centro de tudo.",
-      heroCta: "Conhecer nossos jogos", heroTeam: "Conhecer a NebulaWorks",
+      heroCta: "Conhecer nossos jogos", heroTeam: 'Conhecer a Nebula<span class="brand-name">Works</span>',
       statusDev: "Em desenvolvimento", statusLive: "Jogando agora",
       studioTitle: "Uma grande ideia foi só o começo.",
       studioP1: "Fundada em 2026 por <b>osixdev</b>, a NebulaWorks nasceu da ideia de alcançar sucesso dentro da plataforma Roblox e criar uma grande comunidade.",

@@ -1,8 +1,10 @@
+const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/kayran.webp","luzefe":"assets/team/luzefe.webp","ybeccau":"assets/team/ybeccau.webp","insidetrooper":"assets/team/insidetrooper.webp","kei1koo":"assets/team/kei1koo.webp","amashirio":"assets/team/amashirio.webp","izunayagai":"assets/team/izunayagai.webp","pudim":"assets/team/pudim.webp","byy":"assets/team/byy.webp","taymede":"assets/team/taymede.webp","gustavyzyz":"assets/team/gustavyzyz.webp","hashy.y":"assets/team/hashy.y.webp"};
 (() => {
   const NW = window.NW;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const brandText = (text) => esc(text).replace(/\bNebulaWorks\b/g, 'Nebula<span class="brand-name">Works</span>');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(pointer: fine)").matches;
@@ -69,7 +71,7 @@
           else words.push({ w, isName, suffix: "" });
         });
     });
-    box.innerHTML = words.map(({ w, isName, suffix }) => `<span class="sw${isName ? " nm" : ""}">${esc(w)}</span>${suffix ? `<span class="sw">${esc(suffix)}</span>` : ""}`).join(" ");
+    box.innerHTML = words.map(({ w, isName, suffix }) => `<span class="sw${isName ? " nm" : ""}">${brandText(w)}</span>${suffix ? `<span class="sw">${esc(suffix)}</span>` : ""}`).join(" ");
   }
 
   function applyText() {
@@ -88,49 +90,51 @@
 
   const statusText = (g) => (g.status === "live" ? t("statusLive") : t("statusDev"));
 
+  const deckSlides = NW.games.flatMap((game) => {
+    const art = game.art?.length ? game.art : game.artSmall || [];
+    const uniqueImages = new Set([game.image || game.imageSmall, ...art].filter(Boolean));
+    return [...uniqueImages].map((src) => ({ game, src }));
+  }).slice(0, 2);
   let deckIndex = 0;
 
   function renderDeck() {
     const deck = $("[data-hero-deck]");
-    const games = NW.games;
-    if (!games.length) return (deck.innerHTML = "");
-    const n = games.length;
-    const slot = (offset) => games[(((deckIndex + offset) % n) + n) % n];
-    const extras = n < 2 ? (games[0].artSmall || []) : [];
-    const card = (g, pos) => {
-      const main = pos === "center";
-      const ghost = !main && n < 2;
-      const extra = ghost ? extras[pos === "left" ? 0 : 1] : null;
-      const src = extra || g.imageSmall || g.image;
-      const position = extra ? "40% 50%" : ghost ? (pos === "left" ? "15% 50%" : "85% 50%") : "50% 30%";
-      return `<${main ? "a" : "div"} class="deck-card deck-${pos}${ghost ? " ghost" : ""}${extra ? " art" : ""}"${main ? ` href="#games" data-tilt` : ` aria-hidden="true"`}>
-        <img src="${esc(src)}" alt="${main ? esc(g.name) : ""}" style="object-position:${position}">
-        ${main ? `<span class="glare"></span><span class="pill${g.status === "live" ? " live" : ""}"><i></i><span>${esc(statusText(g))}</span></span>` : ""}
-        <span class="deck-name"><b>${esc(g.name)}</b>${main ? `<small><img src="assets/logo.webp" alt="">${esc(t("heroBy"))}</small>` : ""}</span>
-      </${main ? "a" : "div"}>`;
-    };
-    const nav =
-      n > 1
-        ? `<div class="deck-nav"><button type="button" data-deck="-1" aria-label="${esc(t("heroPrev"))}"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-deck="1" aria-label="${esc(t("heroNext"))}"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`
-        : "";
-    deck.innerHTML = card(slot(-1), "left") + card(slot(1), "right") + card(slot(0), "center") + nav;
+    deck.classList.toggle("deck-pair", deckSlides.length === 2);
+    deck.innerHTML = deckSlides.map(({ game, src }, index) => `
+      <div class="deck-slide${index === deckIndex ? "" : " is-lower"}" data-slide${index === deckIndex ? "" : " inert"}>
+      <a class="deck-card deck-center" href="#games" data-tilt>
+        <img src="${esc(src)}" alt="">
+        <span class="glare"></span>
+        <span class="pill${game.status === "live" ? " live" : ""}"><i></i><span>${esc(statusText(game))}</span></span>
+        <span class="deck-name"><b>${esc(game.name)}</b><small><img src="assets/logo.webp" alt=""><span>${brandText(t("heroBy"))}</span></small></span>
+      </a>
+      </div>`).join("");
     bindTilt();
   }
 
   function buildWall() {
     const wall = $("[data-wall]");
-    const sources = [...NW.team.map((m) => `assets/team/${m.photo}.webp`), ...NW.games.flatMap((g) => [g.imageSmall || g.image, ...(g.artSmall || [])])];
+    const sources = NW.games.flatMap((game) => [
+      game.imageSmall || game.image,
+      ...(game.artSmall || game.art || []),
+    ]).filter(Boolean);
+    if (!sources.length) return;
     let key = "";
     const build = () => {
-      const colWidth = parseFloat(getComputedStyle(wall).getPropertyValue("--col")) || 160;
-      const gap = 16;
+      const style = getComputedStyle(wall);
+      const colWidth = parseFloat(style.gridAutoColumns);
+      const gap = parseFloat(style.columnGap);
+      const [ratioWidth, ratioHeight] = style.getPropertyValue("--wall-tile-ratio").split("/").map(Number);
+      const tileHeight = colWidth * ratioHeight / ratioWidth;
       const cols = Math.ceil(wall.offsetWidth / (colWidth + gap)) + 1;
-      const perCol = Math.ceil(wall.offsetHeight / ((colWidth * 4) / 3 + gap)) + 1;
+      const visibleRows = Math.ceil(wall.offsetHeight / (tileHeight + gap)) + 1;
+      // Repeat complete artwork cycles so the animation stays seamless at the join.
+      const perCol = Math.ceil(visibleRows / sources.length) * sources.length;
       if (`${cols}x${perCol}` === key) return;
       key = `${cols}x${perCol}`;
       let html = "";
       for (let c = 0; c < cols; c++) {
-        const list = Array.from({ length: perCol }, (_, i) => `<span style="background-image:url('${esc(sources[(c * 3 + i * 5) % sources.length])}')"></span>`).join("");
+        const list = Array.from({ length: perCol }, (_, i) => `<span style="background-image:url('${esc(sources[(c + i) % sources.length])}')"></span>`).join("");
         html += `<div class="wall-col" style="--t:${(70 + (c % 3) * 18) * (perCol / 5)}s; --dir:${c % 2 ? "reverse" : "normal"}"><div class="wall-track">${list}${list}</div></div>`;
       }
       wall.innerHTML = html;
@@ -185,6 +189,8 @@
     bindMagnets();
   }
 
+  const memberId = (member) => `member-${member.photo}`;
+
   function renderTeam() {
     const tiers = [...new Set(NW.team.map((m) => m.tier))].sort((x, y) => x - y);
     $("[data-team]").innerHTML = `<div class="pyramid">${tiers
@@ -192,8 +198,8 @@
         const people = NW.team.filter((m) => m.tier === tier);
         return `<div class="tier tier-${tier}">${people
           .map(
-            (m, i) => `<figure class="member" data-reveal data-spot style="--d:${(ti * 0.14 + i * 0.06).toFixed(2)}s">
-              <div class="member-photo"><img src="assets/team/${esc(m.photo)}.webp" alt="${esc(m.name)}" loading="lazy" width="480" height="480"></div>
+            (m, i) => `<figure class="member" id="${esc(memberId(m))}" tabindex="-1" data-reveal data-spot style="--d:${(ti * 0.14 + i * 0.06).toFixed(2)}s">
+              <div class="member-photo"><img src="${teamImages[m.photo]}" alt="${esc(m.name)}" loading="lazy" width="480" height="480"></div>
               <figcaption><b>${esc(m.name)}</b><span>${esc(m.role[lang] || m.role.en)}</span></figcaption>
             </figure>`
           )
@@ -225,27 +231,46 @@
         const a = (360 / people.length) * i + ri * 23;
         el.insertAdjacentHTML(
           "beforeend",
-          `<div class="av" style="--a:${a}deg; --s:${ring.s}"><div class="av-inner"><img src="assets/team/${esc(m.photo)}.webp" alt="${esc(m.name)}" loading="lazy"><span class="av-tip">${esc(m.name)}</span></div></div>`
+          `<a class="av" href="#${encodeURIComponent(memberId(m))}" aria-label="${esc(m.name)}" style="--a:${a}deg; --s:${ring.s}"><div class="av-inner"><img src="${teamImages[m.photo]}" alt="" loading="lazy"><span class="av-tip" aria-hidden="true">${esc(m.name)}</span></div></a>`
         );
       });
       orbit.append(el);
     });
-    const clear = (keep) => {
-      $$(".av.show", orbit).forEach((a) => a !== keep && a.classList.remove("show"));
-      orbit.classList.toggle("paused", !!$(".av.show", orbit));
+  }
+
+  function bindMemberHighlight() {
+    let selected;
+    let timer;
+    const clear = () => {
+      clearTimeout(timer);
+      selected?.classList.remove("is-highlighted");
+      selected = null;
     };
-    orbit.addEventListener("click", (e) => {
-      const av = e.target.closest(".av");
-      if (av) av.classList.toggle("show");
-      clear(av);
+    const highlight = (member) => {
+      clear();
+      if (!member) return;
+      selected = member;
+      selected.classList.add("is-highlighted");
+      timer = setTimeout(clear, 3000);
+    };
+    const highlightTarget = () => highlight($(".member:target"));
+
+    addEventListener("hashchange", highlightTarget);
+    $("[data-orbit]").addEventListener("click", (event) => {
+      const avatar = event.target.closest("a.av");
+      if (avatar?.hash === location.hash) highlightTarget();
     });
-    document.addEventListener("click", (e) => !orbit.contains(e.target) && clear(null));
+    $("[data-team]").addEventListener("click", (event) => {
+      const member = event.target.closest(".member");
+      if (member) highlight(member);
+    });
+    highlightTarget();
   }
 
   function buildMarquee() {
     const words = ["NebulaWorks", ...NW.games.map((g) => g.name), "Roblox Studio"];
     const once = words
-      .map((w, i) => `<span class="marquee-item${i % 2 ? " o" : ""}">${esc(w)}<img src="assets/logo.webp" alt=""></span>`)
+      .map((w, i) => `<span class="marquee-item${i % 2 ? " o" : ""}"><span>${brandText(w)}</span><img src="assets/logo.webp" alt=""></span>`)
       .join("");
     $("[data-marquee]").innerHTML = once.repeat(4) + once.repeat(4);
   }
@@ -386,12 +411,17 @@
   }
 
   function bindDeck() {
-    $("[data-hero-deck]").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-deck]");
-      if (!btn) return;
-      deckIndex += Number(btn.dataset.deck);
-      renderDeck();
-    });
+    if (deckSlides.length < 2) return;
+    const deck = $("[data-hero-deck]");
+    setInterval(() => {
+      if (document.hidden || deck.contains(document.activeElement)) return;
+      deckIndex = 1 - deckIndex;
+      $$("[data-slide]", deck).forEach((slide, index) => {
+        const isBackground = index !== deckIndex;
+        slide.classList.toggle("is-lower", isBackground);
+        slide.inert = isBackground;
+      });
+    }, 5000);
   }
 
   function bindNav() {
@@ -597,8 +627,9 @@
   buildOrbit();
   buildMarquee();
   buildWall();
-  bindDeck();
   applyText();
+  bindMemberHighlight();
+  bindDeck();
   bindCounts();
   discordCount();
   bindNav();
