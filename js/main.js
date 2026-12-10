@@ -119,18 +119,24 @@
 
   function buildWall() {
     const wall = $("[data-wall]");
-    const sources = [...NW.team.map((m) => `assets/team/${m.photo}.webp`), ...NW.games.flatMap((g) => [g.imageSmall || g.image, ...(g.artSmall || [])])];
+    const sources = NW.games.flatMap((game) => [
+      game.imageSmall || game.image,
+      ...(game.artSmall || game.art || []),
+    ]).filter(Boolean);
+    if (!sources.length) return;
     let key = "";
     const build = () => {
       const colWidth = parseFloat(getComputedStyle(wall).getPropertyValue("--col")) || 160;
       const gap = 16;
       const cols = Math.ceil(wall.offsetWidth / (colWidth + gap)) + 1;
-      const perCol = Math.ceil(wall.offsetHeight / ((colWidth * 4) / 3 + gap)) + 1;
+      const visibleRows = Math.ceil(wall.offsetHeight / ((colWidth * 4) / 3 + gap)) + 1;
+      // Repeat complete artwork cycles so the animation stays seamless at the join.
+      const perCol = Math.ceil(visibleRows / sources.length) * sources.length;
       if (`${cols}x${perCol}` === key) return;
       key = `${cols}x${perCol}`;
       let html = "";
       for (let c = 0; c < cols; c++) {
-        const list = Array.from({ length: perCol }, (_, i) => `<span style="background-image:url('${esc(sources[(c * 3 + i * 5) % sources.length])}')"></span>`).join("");
+        const list = Array.from({ length: perCol }, (_, i) => `<span style="background-image:url('${esc(sources[(c + i) % sources.length])}')"></span>`).join("");
         html += `<div class="wall-col" style="--t:${(70 + (c % 3) * 18) * (perCol / 5)}s; --dir:${c % 2 ? "reverse" : "normal"}"><div class="wall-track">${list}${list}</div></div>`;
       }
       wall.innerHTML = html;
