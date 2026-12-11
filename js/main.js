@@ -83,6 +83,7 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
     buildStatement();
     renderGames();
     renderTeam();
+    bindTilt();
     renderYouTube();
     observeReveals();
     onScroll();
@@ -90,26 +91,29 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
 
   const statusText = (g) => (g.status === "live" ? t("statusLive") : t("statusDev"));
 
-  const deckSlides = NW.games.flatMap((game) => {
+  function gameArtwork(game) {
     const art = game.art?.length ? game.art : game.artSmall || [];
-    const uniqueImages = new Set([game.image || game.imageSmall, ...art].filter(Boolean));
-    return [...uniqueImages].map((src) => ({ game, src }));
-  }).slice(0, 2);
+    return [...new Set([game.image || game.imageSmall, ...art].filter(Boolean))].slice(0, 2);
+  }
+
+  const deckSlides = NW.games.flatMap((game) => gameArtwork(game).map((src) => ({ game, src }))).slice(0, 2);
   let deckIndex = 0;
+
+  function deckSlide(index, artworkCount, card) {
+    const behind = index !== deckIndex % artworkCount;
+    return `<div class="deck-slide${behind ? " is-lower" : ""}" data-slide${behind ? " inert" : ""}>${card}</div>`;
+  }
 
   function renderDeck() {
     const deck = $("[data-hero-deck]");
     deck.classList.toggle("deck-pair", deckSlides.length === 2);
-    deck.innerHTML = deckSlides.map(({ game, src }, index) => `
-      <div class="deck-slide${index === deckIndex ? "" : " is-lower"}" data-slide${index === deckIndex ? "" : " inert"}>
-      <a class="deck-card deck-center" href="#games" data-tilt>
-        <img src="${esc(src)}" alt="">
+    deck.innerHTML = deckSlides.map(({ game, src }, index) => deckSlide(index, deckSlides.length, `
+      <a class="deck-card deck-center" draggable="false" href="#games" data-tilt>
+        <img draggable="false" src="${esc(src)}" alt="">
         <span class="glare"></span>
         <span class="pill${game.status === "live" ? " live" : ""}"><i></i><span>${esc(statusText(game))}</span></span>
-        <span class="deck-name"><b>${esc(game.name)}</b><small><img src="assets/logo.webp" alt=""><span>${brandText(t("heroBy"))}</span></small></span>
-      </a>
-      </div>`).join("");
-    bindTilt();
+        <span class="deck-name"><b>${esc(game.name)}</b><small><img draggable="false" src="assets/logo.webp" alt=""><span>${brandText(t("heroBy"))}</span></small></span>
+      </a>`)).join("");
   }
 
   function buildWall() {
@@ -170,22 +174,21 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
               <h2 class="game-title" data-reveal style="--d:.08s"><span>${esc(first)}</span>${rest.length ? `<span class="l">${esc(rest.join(" "))}</span>` : ""}</h2>
               <p class="game-tagline" data-reveal style="--d:.16s">${esc(t("gameTagline"))}</p>
               <p class="game-desc" data-reveal style="--d:.22s">${esc(g.description?.[lang] || t("gameDesc"))}</p>
-              <div class="row" data-reveal style="--d:.3s">${primary}${discord}</div>
             </div>
             <div class="game-card-wrap" data-reveal style="--d:.18s">
               <div class="game-card game-art" data-tilt>
-                <img src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy">
+                <img draggable="false" src="${esc(g.image || g.imageSmall)}" alt="${esc(g.name)}" loading="lazy">
                 <span class="game-shade"></span>
                 <span class="glare"></span>
                 <span class="pill${g.status === "live" ? " live" : ""}"><i></i><span>${esc(statusText(g))}</span></span>
                 <div class="game-card-foot"><b>${esc(g.name)}</b><span class="tag">${esc(t("gameRoblox"))}</span></div>
               </div>
             </div>
+            <div class="row game-actions" data-reveal style="--d:.3s">${primary}${discord}</div>
           </div>
         </article>`;
       })
       .join("");
-    bindTilt();
     bindMagnets();
   }
 
@@ -198,8 +201,8 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
         const people = NW.team.filter((m) => m.tier === tier);
         return `<div class="tier tier-${tier}">${people
           .map(
-            (m, i) => `<figure class="member" id="${esc(memberId(m))}" tabindex="-1" data-reveal data-spot style="--d:${(ti * 0.14 + i * 0.06).toFixed(2)}s">
-              <div class="member-photo"><img src="${teamImages[m.photo]}" alt="${esc(m.name)}" loading="lazy" width="480" height="480"></div>
+            (m, i) => `<figure class="member" id="${esc(memberId(m))}" tabindex="-1" data-reveal data-spot data-tilt style="--d:${(ti * 0.14 + i * 0.06).toFixed(2)}s">
+              <div class="member-photo"><img draggable="false" src="${teamImages[m.photo]}" alt="${esc(m.name)}" loading="lazy" width="480" height="480"></div>
               <figcaption><b>${esc(m.name)}</b><span>${esc(m.role[lang] || m.role.en)}</span></figcaption>
             </figure>`
           )
@@ -212,7 +215,7 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
     const id = NW.socials.youtube.latestVideoId;
     $("[data-yt-media]").innerHTML = id
       ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-      : `<div class="empty"><img src="assets/logo.webp" alt=""><span>${esc(t("ytEmpty"))}</span></div>`;
+      : `<div class="empty"><img draggable="false" src="assets/logo.webp" alt=""><span>${esc(t("ytEmpty"))}</span></div>`;
   }
 
   function buildOrbit() {
@@ -231,14 +234,14 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
         const a = (360 / people.length) * i + ri * 23;
         el.insertAdjacentHTML(
           "beforeend",
-          `<a class="av" href="#${encodeURIComponent(memberId(m))}" aria-label="${esc(m.name)}" style="--a:${a}deg; --s:${ring.s}"><div class="av-inner"><img src="${teamImages[m.photo]}" alt="" loading="lazy"><span class="av-tip" aria-hidden="true">${esc(m.name)}</span></div></a>`
+          `<a class="av" draggable="false" data-tilt href="#${encodeURIComponent(memberId(m))}" aria-label="${esc(m.name)}" style="--a:${a}deg; --s:${ring.s}"><div class="av-inner"><img draggable="false" src="${teamImages[m.photo]}" alt="" loading="lazy"><span class="av-tip" aria-hidden="true">${esc(m.name)}</span></div></a>`
         );
       });
       orbit.append(el);
     });
   }
 
-  function bindMemberHighlight() {
+  function bindPageLinks() {
     let selected;
     let timer;
     const clear = () => {
@@ -253,24 +256,49 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
       selected.classList.add("is-highlighted");
       timer = setTimeout(clear, 3000);
     };
-    const highlightTarget = () => highlight($(".member:target"));
+    const findTarget = (hash) => {
+      try {
+        return document.getElementById(decodeURIComponent(hash.slice(1)));
+      } catch {
+        return null;
+      }
+    };
+    const navigate = (target) => {
+      highlight(target.matches(".member") ? target : null);
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    };
+    const followExistingHash = () => {
+      const target = findTarget(location.hash);
+      if (!target) return;
+      const url = new URL(location.href);
+      url.hash = "";
+      history.replaceState(history.state, "", url.href);
+      navigate(target);
+    };
 
-    addEventListener("hashchange", highlightTarget);
-    $("[data-orbit]").addEventListener("click", (event) => {
-      const avatar = event.target.closest("a.av");
-      if (avatar?.hash === location.hash) highlightTarget();
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const target = findTarget(link.hash);
+      if (!target) return;
+      event.preventDefault();
+      navigate(target);
     });
+    addEventListener("hashchange", followExistingHash);
     $("[data-team]").addEventListener("click", (event) => {
       const member = event.target.closest(".member");
       if (member) highlight(member);
     });
-    highlightTarget();
+    followExistingHash();
   }
 
   function buildMarquee() {
     const words = ["NebulaWorks", ...NW.games.map((g) => g.name), "Roblox Studio"];
     const once = words
-      .map((w, i) => `<span class="marquee-item${i % 2 ? " o" : ""}"><span>${brandText(w)}</span><img src="assets/logo.webp" alt=""></span>`)
+      .map((w, i) => `<span class="marquee-item${i % 2 ? " o" : ""}"><span>${brandText(w)}</span><img draggable="false" src="assets/logo.webp" alt=""></span>`)
       .join("");
     $("[data-marquee]").innerHTML = once.repeat(4) + once.repeat(4);
   }
@@ -379,7 +407,6 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
       },
       { passive: true }
     );
-    bindTilt();
   }
 
   const nav = $("[data-nav]");
@@ -411,15 +438,15 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
   }
 
   function bindDeck() {
-    if (deckSlides.length < 2) return;
-    const deck = $("[data-hero-deck]");
     setInterval(() => {
-      if (document.hidden || deck.contains(document.activeElement)) return;
+      if (document.hidden || document.activeElement?.closest("[data-art-deck]")) return;
       deckIndex = 1 - deckIndex;
-      $$("[data-slide]", deck).forEach((slide, index) => {
-        const isBackground = index !== deckIndex;
-        slide.classList.toggle("is-lower", isBackground);
-        slide.inert = isBackground;
+      $$("[data-art-deck].deck-pair").forEach((deck) => {
+        $$("[data-slide]", deck).forEach((slide, index) => {
+          const behind = index !== deckIndex;
+          slide.classList.toggle("is-lower", behind);
+          slide.inert = behind;
+        });
       });
     }, 5000);
   }
@@ -459,6 +486,11 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
   }
 
   function bindStatic() {
+    document.addEventListener("dragstart", (event) => {
+      if (event.target.closest?.("img, .member-photo, .orbit-core, .av, .deck-card, .game-art, a:has(img)")) {
+        event.preventDefault();
+      }
+    }, { capture: true });
     $$("[data-link]").forEach((a) => (a.href = NW.links[a.dataset.link] || "#"));
     $$("[data-social-handle]").forEach((el) => (el.textContent = NW.socials[el.dataset.socialHandle].handle));
     $("[data-year]").textContent = new Date().getFullYear();
@@ -628,7 +660,7 @@ const teamImages = {"osixdev":"assets/team/osixdev.webp","kayran":"assets/team/k
   buildMarquee();
   buildWall();
   applyText();
-  bindMemberHighlight();
+  bindPageLinks();
   bindDeck();
   bindCounts();
   discordCount();

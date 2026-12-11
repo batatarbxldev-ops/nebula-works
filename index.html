@@ -28,11 +28,11 @@
 <body class="loading">
   <div class="loader" data-loader aria-hidden="true">
     <div class="loader-ring"></div>
-    <img src="assets/logo.webp" alt="" width="70" height="98">
+    <img draggable="false" src="assets/logo.webp" alt="" width="70" height="98">
   </div>
 
   <header class="nav" data-nav>
-    <a class="brand" href="#top" aria-label="NebulaWorks"><img src="assets/logo.webp" alt="" width="22" height="31"><span>Nebula<span class="brand-name">Works</span></span></a>
+    <a class="brand" href="#top" aria-label="NebulaWorks"><img draggable="false" src="assets/logo.webp" alt="" width="22" height="31"><span>Nebula<span class="brand-name">Works</span></span></a>
     <nav class="nav-links" data-menu>
       <a href="#studio" data-i18n="navStudio"></a>
       <a href="#games" data-i18n="navGames"></a>
@@ -56,13 +56,13 @@
           <p class="hero-kicker" data-i18n="heroKicker"></p>
           <h1 class="hero-title" data-i18n-html="heroTitle" data-split></h1>
           <p class="hero-sub hero-in" data-i18n="heroSub"></p>
-          <div class="row hero-in">
-            <a class="btn" href="#games" data-magnet><span data-i18n="heroCta"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-            <a class="btn btn-ghost" href="#studio" data-magnet><span data-i18n-html="heroTeam"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </div>
         </div>
         <div class="hero-deck-wrap">
-          <div class="hero-deck" data-hero-deck></div>
+          <div class="art-deck" data-art-deck data-hero-deck></div>
+        </div>
+        <div class="row hero-in hero-actions">
+          <a class="btn" href="#games" data-magnet><span data-i18n="heroCta"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          <a class="btn btn-ghost" href="#studio" data-magnet><span data-i18n-html="heroTeam"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </section>
@@ -75,7 +75,7 @@
         <p class="statement" data-statement></p>
       </div>
       <div class="orbit" data-orbit data-reveal>
-        <div class="orbit-core"><img src="assets/logo.webp" alt="" width="90" height="125"></div>
+        <div class="orbit-core" data-tilt><img draggable="false" src="assets/logo.webp" alt="" width="90" height="125"></div>
       </div>
     </section>
 
@@ -102,7 +102,7 @@
           <div class="social-media" data-yt-media></div>
           <div class="social-foot">
             <p class="social-count"><b data-social-count="youtube"></b> <span data-i18n="ytLabel"></span></p>
-            <a class="btn btn-sm" data-link="youtube" target="_blank" rel="noopener" data-i18n="ytCta"></a>
+            <a class="btn btn-sm" data-link="youtube" target="_blank" rel="noopener" data-magnet><span data-i18n="ytCta"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
           </div>
         </article>
         <article class="social social-x" data-reveal data-spot style="--d: 0.1s">
@@ -113,7 +113,7 @@
           <p class="social-big"><b data-social-count="x"></b><span data-i18n="xLabel"></span></p>
           <p class="social-desc" data-i18n="xDesc"></p>
           <div class="social-foot">
-            <a class="btn btn-sm" data-link="x" target="_blank" rel="noopener" data-i18n="xCta"></a>
+            <a class="btn btn-sm" data-link="x" target="_blank" rel="noopener" data-magnet><span data-i18n="xCta"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
           </div>
         </article>
         <article class="social social-dc" data-reveal data-spot style="--d: 0.2s">
@@ -124,7 +124,7 @@
           <p class="social-desc" data-i18n="dcDesc"></p>
           <div class="social-foot">
             <p class="social-count" data-dc-count hidden><b>0</b> <span data-i18n="dcMembers"></span> <i class="dc-online"><em></em> <span data-dc-online></span> online</i></p>
-            <a class="btn btn-sm" data-link="discord" target="_blank" rel="noopener" data-i18n="dcCta"></a>
+            <a class="btn btn-sm" data-link="discord" target="_blank" rel="noopener" data-magnet><span data-i18n="dcCta"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
           </div>
         </article>
       </div>
@@ -132,7 +132,7 @@
   </main>
 
   <footer class="end">
-    <div class="end-mark" aria-hidden="true"><img src="assets/logo.webp" alt="" width="180" height="251" loading="lazy"></div>
+    <div class="end-mark" aria-hidden="true"><img draggable="false" src="assets/logo.webp" alt="" width="180" height="251" loading="lazy"></div>
     <div class="wrap end-inner">
       <h2 class="end-title" data-i18n="endTitle" data-reveal></h2>
       <p class="end-sub" data-i18n="endSub" data-reveal style="--d: 0.1s"></p>
